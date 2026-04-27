@@ -70,16 +70,61 @@ export function nextWord() {
   return getCurrentWord();
 }
 
+let preferredVoice = null;
+
+// Preload voices and pick the best one for kids
+function initSpeechVoice() {
+  const voices = speechSynthesis.getVoices();
+  selectBestVoice(voices);
+
+  // Some browsers load voices asynchronously
+  if (speechSynthesis.onvoiceschangedundefined) {
+    speechSynthesis.onvoiceschanged = () => {
+      selectBestVoice(speechSynthesis.getVoices());
+    };
+  }
+}
+
+function selectBestVoice(voices) {
+  if (!voices || voices.length === 0) return;
+
+  // Priority: Google US English > Microsoft natural voices > any en-US voice
+  const priority = [
+    /google.*english/i,           // Chrome's Google voices (most natural)
+    /microsoft.*natural/i,        // Edge/Windows neural voices
+    /microsoft.*zira/i,           // Windows standard
+    /samantha|daniel/i,           // macOS built-in
+    /en-us/i,                     // Any US English voice
+  ];
+
+  for (const pattern of priority) {
+    const match = voices.find(v => pattern.test(v.name));
+    if (match) {
+      preferredVoice = match;
+      return;
+    }
+  }
+}
+
 export function speakWord(word) {
   if (!window.speechSynthesis) {
     showToast('你的浏览器不支持语音功能', 'warning');
     return;
   }
+
+  // Init voice on first call (voices may not be loaded at module load)
+  if (!preferredVoice) initSpeechVoice();
+
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(word);
   utter.lang = 'en-US';
-  utter.rate = 0.8;
-  utter.pitch = 1.1;
+  utter.rate = 0.85;
+  utter.pitch = 1.0;
+
+  if (preferredVoice) {
+    utter.voice = preferredVoice;
+  }
+
   speechSynthesis.speak(utter);
 }
 
