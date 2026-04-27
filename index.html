@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>英语单词打卡 - 游戏激励系统</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ==================== Auth Section ==================== -->
+  <section id="auth-section" class="section active">
+    <div style="text-align:center; padding: 40px 0 20px;">
+      <div style="font-size: 4rem; animation: float 3s ease-in-out infinite;">🚀</div>
+      <h1 style="font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 16px 0 8px;">
+        英语单词大冒险
+      </h1>
+      <p style="color: var(--text-lighter);">学习单词，赚积分，玩游戏！</p>
+    </div>
+
+    <!-- Login -->
+    <div class="card">
+      <div class="card-title">登录</div>
+      <div class="form-group">
+        <label class="form-label">用户名</label>
+        <input type="text" id="loginUsername" class="form-input" placeholder="请输入用户名" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">密码</label>
+        <input type="password" id="loginPassword" class="form-input" placeholder="请输入密码">
+      </div>
+      <button id="loginBtn" class="btn btn-primary btn-block btn-lg">登录</button>
+    </div>
+
+    <!-- Register -->
+    <div class="card">
+      <div class="card-title">注册新用户</div>
+      <div class="form-group">
+        <label class="form-label">用户名</label>
+        <input type="text" id="regUsername" class="form-input" placeholder="起个好听的名字吧" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">密码</label>
+        <input type="password" id="regPassword" class="form-input" placeholder="设置密码">
+      </div>
+      <button id="registerBtn" class="btn btn-secondary btn-block btn-lg">注册</button>
+    </div>
+  </section>
+
+  <!-- ==================== Dashboard Section ==================== -->
+  <section id="dashboard-section" class="section">
+    <!-- Header -->
+    <div class="app-header">
+      <div class="app-logo">英语大冒险</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="streak-badge" id="dashStreakBadge" style="display:none;">
+          连续<span id="dashStreak">0</span>天
+        </span>
+        <div class="app-user">
+          <span id="dashUsername">玩家</span>
+          <div class="user-avatar">👦</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-value" id="dashPoints">0</div>
+        <div class="stat-label">积分</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="dashGameTime">0分00秒</div>
+        <div class="stat-label">游戏时间</div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-bottom: 16px;">
+      <span id="checkedInBadge" class="streak-badge" style="display:none;">今日已打卡</span>
+    </div>
+
+    <!-- Nav Grid -->
+    <div class="nav-grid">
+      <div class="nav-card" id="navCheckin">
+        <span class="nav-icon">📖</span>
+        <div class="nav-label">每日打卡</div>
+        <div class="nav-desc">学单词 + 做测验</div>
+      </div>
+      <div class="nav-card" id="navGame">
+        <span class="nav-icon">🎮</span>
+        <div class="nav-label">飞机大战</div>
+        <div class="nav-desc">消耗游戏时间</div>
+      </div>
+      <div class="nav-card" id="navExchange">
+        <span class="nav-icon">🔄</span>
+        <div class="nav-label">兑换时间</div>
+        <div class="nav-desc">积分换游戏时间</div>
+      </div>
+      <div class="nav-card" id="navHistory">
+        <span class="nav-icon">📋</span>
+        <div class="nav-label">积分记录</div>
+        <div class="nav-desc">查看历史</div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top: 24px;">
+      <button id="logoutLink" class="btn btn-outline btn-sm">退出登录</button>
+    </div>
+  </section>
+
+  <!-- ==================== Checkin Section ==================== -->
+  <section id="checkin-section" class="section">
+    <div class="app-header">
+      <button id="backFromCheckinBtn" class="btn btn-outline btn-sm">返回</button>
+      <div class="app-logo">每日打卡</div>
+      <div style="width:60px;"></div>
+    </div>
+
+    <!-- Already checked in -->
+    <div id="checkinDone" class="card" style="display:none; text-align:center;">
+      <div style="font-size:4rem;">🎉</div>
+      <p style="font-size:1.2rem; font-weight:700; margin:12px 0;">今天已经打过卡了！</p>
+      <p style="color:var(--text-lighter);">明天再来学新单词吧</p>
+    </div>
+
+    <!-- Checkin content -->
+    <div id="checkinContent">
+      <!-- Pre-checkin buttons -->
+      <div id="preCheckinButtons">
+        <div class="card">
+          <div class="card-title">选择学习模式</div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button id="startLearnBtn" class="btn btn-primary btn-block btn-lg">
+              学单词 - 浏览今日单词
+            </button>
+            <button id="startQuizBtn" class="btn btn-secondary btn-block btn-lg">
+              做测验 - 英译中选择
+            </button>
+            <button id="startSpellBtn" class="btn btn-purple btn-block btn-lg">
+              拼写练习 - 听音写词
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Learn Mode -->
+      <div id="learnMode" style="display:none;">
+        <div class="card" style="text-align:center;">
+          <div id="learnWord"></div>
+          <div style="display:flex; gap:10px; justify-content:center; margin-top:12px;">
+            <button id="speakBtn" class="btn btn-secondary btn-sm">🔊 发音</button>
+            <button id="learnNextBtn" class="btn btn-primary btn-sm">下一个</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Mode -->
+      <div id="quizMode" style="display:none;">
+        <div class="card">
+          <div id="quizQuestion"></div>
+          <div id="quizOptions" class="quiz-options"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+            <span id="quizScore" style="font-weight:600; color:var(--text-lighter);"></span>
+            <button id="nextQuizBtn" class="btn btn-primary btn-sm" style="display:none;">下一题</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spell Mode -->
+      <div id="spellMode" style="display:none;">
+        <div class="card">
+          <div id="spellWord"></div>
+          <div class="form-group">
+            <input type="text" id="spellInput" class="spell-input form-input" placeholder="输入英文单词" autocomplete="off" style="display:block;">
+          </div>
+          <div id="spellFeedback" style="text-align:center; margin:8px 0; font-weight:600;"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+            <span id="spellScore" style="font-weight:600; color:var(--text-lighter);"></span>
+            <div style="display:flex; gap:8px;">
+              <button id="spellCheckBtn" class="btn btn-secondary btn-sm">检查</button>
+              <button id="nextSpellBtn" class="btn btn-primary btn-sm" style="display:none;">下一题</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complete button -->
+      <button id="completeCheckinBtn" class="btn btn-green btn-block btn-lg" style="display:none;">
+        完成打卡 (+10积分)
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== Game Section ==================== -->
+  <section id="game-section" class="section">
+    <div class="app-header">
+      <button id="backFromGameBtn" class="btn btn-outline btn-sm">返回</button>
+      <div class="app-logo">飞机大战</div>
+      <div style="width:60px;"></div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="gameStartScreen" class="game-overlay" style="position:static; background:var(--card-bg); border-radius:var(--radius); padding:30px; text-align:center;">
+      <div style="font-size:4rem;">✈️</div>
+      <h3 style="margin:12px 0;">准备战斗！</h3>
+      <div class="form-group">
+        <label class="form-label">选择难度</label>
+        <select id="difficultySelect" class="form-input" style="text-align:center;">
+          <option value="easy">简单 - 敌机慢</option>
+          <option value="normal" selected>普通 - 适中</option>
+          <option value="hard">困难 - 敌机快</option>
+        </select>
+      </div>
+      <p style="font-size:0.8rem; color:var(--text-lighter); margin-bottom:12px;">
+        方向键/触屏移动 | 空格键射击
+      </p>
+      <button id="startGameBtn" class="btn btn-primary btn-lg btn-block">开始游戏</button>
+    </div>
+
+    <!-- Game Canvas Container -->
+    <div class="game-container" style="margin-top:12px;">
+      <div class="game-hud">
+        <span>时间: <span id="gameTimeDisplay">0分00秒</span></span>
+        <span>分数: <span id="gameScoreDisplay">0</span></span>
+      </div>
+      <canvas id="gameCanvas"></canvas>
+      <!-- Game Overlay (game over screen, positioned over canvas) -->
+      <div id="gameOverlay" class="game-overlay" style="display:none;">
+        <div style="font-size:4rem;">💥</div>
+        <h3 style="color:white; margin:12px 0;">游戏结束</h3>
+        <p style="color:white; font-size:2rem; font-weight:800; margin:8px 0;">
+          得分: <span class="final-score">0</span>
+        </p>
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button id="retryGameBtn" class="btn btn-accent btn-lg">再来一局</button>
+          <button id="exitGameBtn" class="btn btn-outline btn-lg" style="color:white; border-color:white;">退出</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Exchange Section ==================== -->
+  <section id="exchange-section" class="section">
+    <div class="app-header">
+      <button id="backFromExchangeBtn" class="btn btn-outline btn-sm">返回</button>
+      <div class="app-logo">兑换游戏时间</div>
+      <div style="width:60px;"></div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-value" id="exchangePoints">0</div>
+        <div class="stat-label">当前积分</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="exchangeGameTime">0分00秒</div>
+        <div class="stat-label">剩余游戏时间</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">兑换规则</div>
+      <div style="text-align:center; padding: 20px;">
+        <div style="font-size:2rem; margin-bottom:8px;">💰 50积分</div>
+        <div style="font-size:1.2rem; color:var(--text-lighter); margin-bottom:4px;">=</div>
+        <div style="font-size:2rem;">🎮 5分钟游戏时间</div>
+      </div>
+      <button id="exchangeBtn" class="btn btn-accent btn-block btn-lg">立即兑换</button>
+    </div>
+  </section>
+
+  <!-- ==================== History Section ==================== -->
+  <section id="history-section" class="section">
+    <div class="app-header">
+      <button id="backFromHistoryBtn" class="btn btn-outline btn-sm">返回</button>
+      <div class="app-logo">积分记录</div>
+      <div style="width:60px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">最近记录</div>
+      <div id="historyList">
+        <div class="empty-state">
+          <span class="empty-icon">📋</span>
+          <p>暂无记录</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Toast container -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
